@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zen Trading Magazine - Estadísticas históricas</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 20px; line-height: 1.45; color: #000; background: #fff; max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+  h1 { font-size: 32px; margin: 0 0 4px; }
+  h2 { font-size: 25px; margin: 36px 0 10px; border-bottom: 2px solid #000; padding-bottom: 4px; }
+  h3 { font-size: 21px; margin: 22px 0 6px; }
+  .sub { font-size: 18px; margin: 0 0 8px; }
+  nav { margin: 12px 0 0; font-size: 19px; }
+  nav a { color: #000; margin-right: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+  .card { border: 2px solid #000; padding: 10px 12px; }
+  .card .n { font-size: 30px; font-weight: bold; line-height: 1.15; }
+  .card .l { font-size: 17px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #000; padding: 7px 9px; text-align: left; font-size: 18px; }
+  td.n, th.n { text-align: right; }
+  th { font-weight: bold; }
+  th[data-k] { cursor: pointer; user-select: none; }
+  .btns { margin: 8px 0; }
+  button, select { font: inherit; font-size: 18px; color: #000; background: #fff; border: 2px solid #000; padding: 5px 12px; margin: 0 6px 6px 0; cursor: pointer; }
+  button.on { border-width: 5px; padding: 2px 9px; font-weight: bold; }
+  ul { padding-left: 24px; }
+  li { margin-bottom: 7px; }
+  .nota { font-size: 17px; }
+  .scroll { max-height: 640px; overflow-y: auto; border: 1px solid #000; padding: 6px; }
+  svg text { font-family: Arial, Helvetica, sans-serif; fill: #000; }
+  .graf { page-break-inside: avoid; }
+  @media print { nav, .btns { display: none; } .scroll { max-height: none; overflow: visible; } }
+</style>
+</head>
+<body>
+
+<h1>Zen Trading Magazine</h1>
+<p class="sub">Estadísticas históricas · Fuente: Issuu Stats · <span id="rango"></span></p>
+<nav><a href="#resumen">Resumen</a><a href="#anual">Por año</a><a href="#mensual">Por mes</a><a href="#audiencia">Audiencia</a><a href="#ediciones">Ediciones</a><a href="#notas">Notas</a></nav>
+
+<h2 id="resumen">Resumen general</h2>
+<div class="cards" id="cards"></div>
+
+<h2 id="anual">Por año</h2>
+<div class="graf" id="g-anual"></div>
+<div id="t-anual"></div>
+
+<h2 id="mensual">Por mes</h2>
+<div class="btns" id="rangos">
+  <button data-r="all" class="on">Todo</button><button data-r="36">Últimos 36 meses</button><button data-r="12">Últimos 12 meses</button>
+</div>
+<div class="graf" id="g-mensual"></div>
+<h3>Los 10 meses con más lecturas</h3>
+<div id="t-top"></div>
+
+<h2 id="audiencia">Audiencia</h2>
+<p id="aud-intro" class="sub"></p>
+<h3>Países con más lecturas</h3>
+<div class="graf" id="g-paises"></div>
+<h3>Dispositivo</h3>
+<div class="graf" id="g-disp"></div>
+<h3>Origen de las lecturas</h3>
+<div class="graf" id="g-origen"></div>
+<p id="aud-origen"></p>
+<h3>Estados de EE. UU. con más lecturas</h3>
+<div class="graf" id="g-estados"></div>
+
+<h2 id="ediciones">Ediciones</h2>
+<div id="ed-msg"></div>
+<div id="ed-body" style="display:none">
+  <p id="ed-resumen"></p>
+  <div class="btns">Comparar por: <select id="ed-metrica"></select></div>
+  <div class="scroll graf" id="g-ed"></div>
+  <h3>Tabla de ediciones</h3>
+  <div id="t-ed"></div>
+</div>
+
+<h2 id="notas">Notas</h2>
+<ul>
+  <li><b>Lectura:</b> una persona abre la revista. <b>Impresión:</b> la revista se mostró a alguien antes de abrirla. <b>Tasa de lectura:</b> lecturas entre impresiones.</li>
+  <li>Las lecturas de cada edición siguen aumentando con el tiempo, porque los lectores también abren números anteriores. Por eso cada cifra por edición lleva su fecha de corte.</li>
+  <li id="n-clics"></li>
+  <li id="n-parcial"></li>
+  <li>Los datos salen de los archivos exportados de Issuu Stats.</li>
+</ul>
+
+<script>
+const EMB = {"months": [{"d": "2012-08", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2012-09", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2012-10", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2012-11", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2012-12", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-01", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-02", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-03", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-04", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-05", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-06", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-07", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-08", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-09", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-10", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-11", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2013-12", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-01", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-02", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-03", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-04", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-05", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-06", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-07", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-08", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-09", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-10", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-11", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2014-12", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-01", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-02", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-03", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-04", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-05", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-06", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-07", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-08", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-09", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-10", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-11", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2015-12", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-01", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-02", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-03", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-04", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-05", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-06", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-07", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-08", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-09", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-10", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-11", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2016-12", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2017-01", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2017-02", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2017-03", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2017-04", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2017-05", "r": 0, "i": 0, "t": 0, "c": 0}, {"d": "2017-06", "r": 6133, "i": 9769, "t": 838642, "c": 0}, {"d": "2017-07", "r": 6925, "i": 12444, "t": 871497, "c": 0}, {"d": "2017-08", "r": 13763, "i": 29942, "t": 750375, "c": 0}, {"d": "2017-09", "r": 23929, "i": 38335, "t": 731160, "c": 0}, {"d": "2017-10", "r": 16133, "i": 26375, "t": 668782, "c": 0}, {"d": "2017-11", "r": 5179, "i": 11552, "t": 768937, "c": 0}, {"d": "2017-12", "r": 8250, "i": 16179, "t": 828297, "c": 0}, {"d": "2018-01", "r": 10325, "i": 19559, "t": 879365, "c": 0}, {"d": "2018-02", "r": 7621, "i": 19108, "t": 832685, "c": 0}, {"d": "2018-03", "r": 7259, "i": 16043, "t": 856915, "c": 0}, {"d": "2018-04", "r": 8739, "i": 15666, "t": 849318, "c": 0}, {"d": "2018-05", "r": 6733, "i": 12906, "t": 801155, "c": 0}, {"d": "2018-06", "r": 6232, "i": 12324, "t": 803835, "c": 0}, {"d": "2018-07", "r": 4723, "i": 11696, "t": 825225, "c": 0}, {"d": "2018-08", "r": 5073, "i": 11219, "t": 831123, "c": 0}, {"d": "2018-09", "r": 5144, "i": 10546, "t": 812798, "c": 0}, {"d": "2018-10", "r": 4801, "i": 9832, "t": 830514, "c": 0}, {"d": "2018-11", "r": 3740, "i": 7688, "t": 886320, "c": 0}, {"d": "2018-12", "r": 4317, "i": 9246, "t": 848411, "c": 0}, {"d": "2019-01", "r": 5559, "i": 13096, "t": 886555, "c": 0}, {"d": "2019-02", "r": 5455, "i": 12467, "t": 886676, "c": 0}, {"d": "2019-03", "r": 4707, "i": 12475, "t": 855841, "c": 254}, {"d": "2019-04", "r": 4376, "i": 11259, "t": 893301, "c": 1043}, {"d": "2019-05", "r": 5959, "i": 16189, "t": 655537, "c": 1336}, {"d": "2019-06", "r": 4267, "i": 9505, "t": 785230, "c": 847}, {"d": "2019-07", "r": 4560, "i": 10897, "t": 719519, "c": 954}, {"d": "2019-08", "r": 4864, "i": 12432, "t": 637845, "c": 1061}, {"d": "2019-09", "r": 4448, "i": 10794, "t": 666955, "c": 950}, {"d": "2019-10", "r": 4129, "i": 9332, "t": 668215, "c": 910}, {"d": "2019-11", "r": 4132, "i": 9570, "t": 721256, "c": 685}, {"d": "2019-12", "r": 3164, "i": 7455, "t": 746618, "c": 696}, {"d": "2020-01", "r": 4871, "i": 11280, "t": 592769, "c": 973}, {"d": "2020-02", "r": 3818, "i": 7883, "t": 588306, "c": 905}, {"d": "2020-03", "r": 4361, "i": 8895, "t": 720364, "c": 778}, {"d": "2020-04", "r": 6394, "i": 15316, "t": 708161, "c": 1277}, {"d": "2020-05", "r": 7344, "i": 16987, "t": 664373, "c": 1611}, {"d": "2020-06", "r": 1602, "i": 5945, "t": 605123, "c": 261}, {"d": "2020-07", "r": 10819, "i": 26467, "t": 676981, "c": 2274}, {"d": "2020-08", "r": 8413, "i": 24021, "t": 668939, "c": 1637}, {"d": "2020-09", "r": 7902, "i": 24103, "t": 539061, "c": 1265}, {"d": "2020-10", "r": 5328, "i": 26893, "t": 539778, "c": 947}, {"d": "2020-11", "r": 3683, "i": 17715, "t": 515314, "c": 696}, {"d": "2020-12", "r": 8203, "i": 28655, "t": 535213, "c": 1230}, {"d": "2021-01", "r": 2537, "i": 15593, "t": 540078, "c": 431}, {"d": "2021-02", "r": 1969, "i": 21566, "t": 547771, "c": 275}, {"d": "2021-03", "r": 3905, "i": 44149, "t": 594811, "c": 564}, {"d": "2021-04", "r": 12020, "i": 73139, "t": 661611, "c": 1919}, {"d": "2021-05", "r": 6675, "i": 43484, "t": 659735, "c": 1405}, {"d": "2021-06", "r": 8729, "i": 64338, "t": 631447, "c": 1012}, {"d": "2021-07", "r": 4933, "i": 30568, "t": 679113, "c": 706}, {"d": "2021-08", "r": 5186, "i": 36065, "t": 671409, "c": 478}, {"d": "2021-09", "r": 5695, "i": 28064, "t": 666130, "c": 515}, {"d": "2021-10", "r": 5482, "i": 40132, "t": 607402, "c": 569}, {"d": "2021-11", "r": 4491, "i": 31471, "t": 635111, "c": 508}, {"d": "2021-12", "r": 4282, "i": 31532, "t": 625724, "c": 398}, {"d": "2022-01", "r": 5845, "i": 34932, "t": 667569, "c": 638}, {"d": "2022-02", "r": 3073, "i": 16497, "t": 588522, "c": 284}, {"d": "2022-03", "r": 3303, "i": 23800, "t": 619119, "c": 282}, {"d": "2022-04", "r": 2731, "i": 15627, "t": 492058, "c": 176}, {"d": "2022-05", "r": 2770, "i": 15016, "t": 629894, "c": 251}, {"d": "2022-06", "r": 2539, "i": 14542, "t": 652054, "c": 244}, {"d": "2022-07", "r": 2677, "i": 20554, "t": 612132, "c": 251}, {"d": "2022-08", "r": 2791, "i": 15386, "t": 588421, "c": 255}, {"d": "2022-09", "r": 2515, "i": 15306, "t": 614578, "c": 251}, {"d": "2022-10", "r": 2830, "i": 13249, "t": 644265, "c": 300}, {"d": "2022-11", "r": 2117, "i": 14191, "t": 689247, "c": 249}, {"d": "2022-12", "r": 1514, "i": 9197, "t": 696538, "c": 170}, {"d": "2023-01", "r": 2365, "i": 10462, "t": 532057, "c": 272}, {"d": "2023-02", "r": 1856, "i": 8351, "t": 626374, "c": 248}, {"d": "2023-03", "r": 1556, "i": 9343, "t": 503096, "c": 131}, {"d": "2023-04", "r": 1751, "i": 13880, "t": 618740, "c": 191}, {"d": "2023-05", "r": 1721, "i": 8946, "t": 630002, "c": 226}, {"d": "2023-06", "r": 1802, "i": 9878, "t": 567127, "c": 293}, {"d": "2023-07", "r": 1515, "i": 7588, "t": 576229, "c": 190}, {"d": "2023-08", "r": 1570, "i": 7504, "t": 536951, "c": 153}, {"d": "2023-09", "r": 1519, "i": 6922, "t": 663915, "c": 149}, {"d": "2023-10", "r": 1655, "i": 12657, "t": 493232, "c": 101}, {"d": "2023-11", "r": 1334, "i": 7587, "t": 492665, "c": 116}, {"d": "2023-12", "r": 1497, "i": 5817, "t": 534498, "c": 168}, {"d": "2024-01", "r": 1720, "i": 5885, "t": 518072, "c": 173}, {"d": "2024-02", "r": 1548, "i": 6847, "t": 510389, "c": 155}, {"d": "2024-03", "r": 1367, "i": 4661, "t": 546146, "c": 170}, {"d": "2024-04", "r": 1341, "i": 4938, "t": 482114, "c": 184}, {"d": "2024-05", "r": 960, "i": 3742, "t": 607787, "c": 132}, {"d": "2024-06", "r": 880, "i": 3041, "t": 560214, "c": 95}, {"d": "2024-07", "r": 1331, "i": 6917, "t": 370563, "c": 108}, {"d": "2024-08", "r": 1328, "i": 9331, "t": 454768, "c": 120}, {"d": "2024-09", "r": 1470, "i": 5227, "t": 523091, "c": 223}, {"d": "2024-10", "r": 765, "i": 5444, "t": 392149, "c": 119}, {"d": "2024-11", "r": 1710, "i": 5756, "t": 398825, "c": 131}, {"d": "2024-12", "r": 1259, "i": 6702, "t": 454468, "c": 106}, {"d": "2025-01", "r": 1351, "i": 3247, "t": 468837, "c": 141}, {"d": "2025-02", "r": 1209, "i": 4858, "t": 531048, "c": 150}, {"d": "2025-03", "r": 1043, "i": 3314, "t": 488578, "c": 98}, {"d": "2025-04", "r": 787, "i": 2219, "t": 567685, "c": 107}, {"d": "2025-05", "r": 1254, "i": 2671, "t": 544284, "c": 210}, {"d": "2025-06", "r": 1261, "i": 2253, "t": 514790, "c": 191}, {"d": "2025-07", "r": 1037, "i": 1941, "t": 585321, "c": 133}, {"d": "2025-08", "r": 1328, "i": 2571, "t": 579957, "c": 159}, {"d": "2025-09", "r": 1645, "i": 3050, "t": 576970, "c": 220}, {"d": "2025-10", "r": 1440, "i": 2706, "t": 550908, "c": 168}, {"d": "2025-11", "r": 1053, "i": 2267, "t": 494528, "c": 185}, {"d": "2025-12", "r": 1197, "i": 2326, "t": 437191, "c": 100}, {"d": "2026-01", "r": 1072, "i": 2488, "t": 495638, "c": 131}, {"d": "2026-02", "r": 918, "i": 2544, "t": 439631, "c": 145}, {"d": "2026-03", "r": 705, "i": 1225, "t": 581777, "c": 135}, {"d": "2026-04", "r": 929, "i": 2480, "t": 730626, "c": 150}, {"d": "2026-05", "r": 965, "i": 2843, "t": 734594, "c": 129}, {"d": "2026-06", "r": 1188, "i": 2756, "t": 597097, "c": 160}, {"d": "2026-07", "r": 1197, "i": 3427, "t": 681040, "c": 131}, {"d": "2026-08", "r": 878, "i": 2017, "t": 812121, "c": 151}, {"d": "2026-09", "r": 1022, "i": 2237, "t": 748708, "c": 126}, {"d": "2026-10", "r": 920, "i": 1844, "t": 755976, "c": 133}, {"d": "2026-11", "r": 689, "i": 1581, "t": 617330, "c": 98}], "countries": [["Andorra", 8], ["United Arab Emirates", 21], ["Albania", 5], ["Armenia", 7], ["Angola", 1], ["Argentina", 1479], ["Austria", 26], ["Australia", 237], ["Aruba", 25], ["Azerbaijan", 3], ["Bosnia and Herzegovina", 3], ["Bangladesh", 45], ["Belgium", 59], ["Bulgaria", 16], ["Benin", 3], ["Bermuda", 1], ["Bolivia", 356], ["Brazil", 134], ["Bahamas", 1], ["Canada", 592], ["Switzerland", 41], ["Chile", 951], ["People's Republic of China", 20], ["Colombia", 12941], ["Costa Rica", 305], ["Curaçao", 7], ["Cyprus", 1], ["Czech Republic", 21], ["Germany", 98], ["Denmark", 6], ["Dominican Republic", 321], ["Ecuador", 1370], ["Egypt", 3], ["Spain", 2228], ["Finland", 5], ["France", 69], ["United Kingdom", 81], ["Georgia", 1], ["Greece", 1], ["Guatemala", 344], ["Hong Kong", 3], ["Honduras", 96], ["Croatia", 1], ["Hungary", 3], ["Indonesia", 34], ["Ireland", 46], ["Israel", 12], ["India", 25], ["Iraq", 1], ["Islamic Republic of Iran", 4], ["Iceland", 6], ["Italy", 89], ["Japan", 48], ["Kenya", 2], ["South Korea", 3], ["Lebanon", 12], ["Saint Lucia", 4], ["Lithuania", 1], ["Latvia", 2], ["Morocco", 4], ["Moldova, Republic of", 35], ["Mongolia", 1], ["Martinique", 3], ["Mauritania", 1], ["Malta", 10], ["Mauritius", 10], ["Mexico", 6108], ["Nigeria", 5], ["Nicaragua", 135], ["Netherlands", 56], ["Norway", 5], ["New Zealand", 7], ["Panama", 328], ["Peru", 2693], ["Philippines", 13], ["Pakistan", 1], ["Poland", 28], ["Puerto Rico", 80], ["State of Palestine", 3], ["Portugal", 30], ["Paraguay", 133], ["Qatar", 2], ["Romania", 21], ["Russian Federation", 5], ["Saudi Arabia", 3], ["Seychelles", 1], ["Sweden", 96], ["Singapore", 92], ["Slovenia", 1], ["Slovakia", 1], ["Suriname", 3], ["El Salvador", 171], ["Togo", 1], ["Thailand", 2], ["Tunisia", 1], ["Taiwan, Province of China", 1], ["Ukraine", 1], ["Uganda", 1], ["United States of America", 7303], ["Uruguay", 328], ["Venezuela", 785], ["Virgin Islands, U.S.", 4], ["Vietnam", 9], ["South Africa", 4], ["Zambia", 1], ["Unknown Country", 12]], "devices": [["desktop", 21155], ["mobile", 19363], ["tablet", 250], ["unknown", 0]], "sources": [["Issuu.com", 15162], ["Embeds", 25639]], "states": [["Alaska", 1], ["Alabama", 2], ["Arkansas", 1], ["Arizona", 32], ["California", 370], ["Colorado", 22], ["Connecticut", 16], ["District of Columbia", 4], ["Delaware", 2], ["Florida", 1136], ["Georgia", 67], ["Iowa", 26], ["Idaho", 2], ["Illinois", 63], ["Indiana", 28], ["Kansas", 23], ["Kentucky", 2], ["Louisiana", 6], ["Massachusetts", 48], ["Maryland", 11], ["Michigan", 13], ["Minnesota", 32], ["Missouri", 45], ["Mississippi", 5], ["North Carolina", 55], ["Nebraska", 1], ["New Hampshire", 1], ["New Jersey", 125], ["New Mexico", 4], ["Nevada", 7], ["New York", 341], ["Ohio", 79], ["Oklahoma", 130], ["Oregon", 21], ["Pennsylvania", 29], ["Rhode Island", 4], ["South Carolina", 23], ["South Dakota", 1], ["Tennessee", 63], ["Texas", 293], ["Utah", 28], ["Virginia", 125], ["Vermont", 3], ["Washington", 55], ["Wisconsin", 24], ["Wyoming", 3]]};
+
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fmt=n=>Number(n).toLocaleString('es-MX');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const PAIS={'United States of America':'Estados Unidos','Mexico':'México','Peru':'Perú','Spain':'España','Canada':'Canadá','Panama':'Panamá','Dominican Republic':'República Dominicana','Brazil':'Brasil','Germany':'Alemania','Sweden':'Suecia','Singapore':'Singapur','Italy':'Italia','United Kingdom':'Reino Unido','France':'Francia','Belgium':'Bélgica','Netherlands':'Países Bajos','Japan':'Japón','Ireland':'Irlanda','Switzerland':'Suiza','Moldova, Republic of':'Moldavia','Indonesia':'Indonesia','Portugal':'Portugal','Poland':'Polonia','Austria':'Austria','Australia':'Australia'};
+const ESTADO={'New York':'Nueva York','New Jersey':'Nueva Jersey','New Mexico':'Nuevo México','North Carolina':'Carolina del Norte','South Carolina':'Carolina del Sur','West Virginia':'Virginia Occidental','Pennsylvania':'Pensilvania','Tennessee':'Tennessee'};
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'').replace(/\r/g,'');
+  const first=text.split('\n').find(l=>l.trim()&&!l.startsWith('#'))||'';
+  const del=(first.split(';').length>first.split(',').length)?';':',';
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===del){ row.push(cur);cur=''; }
+    else if(ch==='\n'){ row.push(cur);cur='';rows.push(row);row=[]; }
+    else cur+=ch;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  const clean=rows.filter(r=>r.some(c=>c.trim())&&!(r[0]||'').startsWith('#'));
+  if(!clean.length) return [];
+  const head=clean[0].map(h=>h.trim());
+  return clean.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=(r[i]||'').trim());return o;});
+}
+async function tryCSV(path){
+  try{ const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'}); if(!r.ok) return null; const t=await r.text(); if(/^\s*</.test(t)) return null; return parseCSV(t); }catch(e){return null;}
+}
+const num=v=>{const n=parseInt(String(v||'').replace(/[^\d]/g,''),10);return isNaN(n)?null:n;};
+
+/* ---------- Datos (embebidos; se reemplazan si existe la carpeta datos/) ---------- */
+async function loadData(){
+  const D={months:EMB.months,countries:EMB.countries,devices:EMB.devices,sources:EMB.sources,states:EMB.states};
+  const det=await tryCSV('datos/detailed.csv');
+  const trim=()=>{let i0=D.months.findIndex(m=>m.r>0||m.i>0);D.months=D.months.slice(Math.max(i0,0));};
+  if(!det||!det.length||det[0].publication_reads===undefined){trim();return D;}
+  {
+    D.months=det.map(r=>({d:r.date.slice(0,7),r:+r.publication_reads||0,i:+r.publication_impressions||0,t:+r.publication_avg_read_time_ms||0,c:+r.publication_clicks||0}));
+  }
+  const pairs=async(file,a,b)=>{const x=await tryCSV('datos/'+file);return (x&&x.length&&x[0][b]!==undefined)?x.map(r=>[r[a],+r[b]||0]):null;};
+  D.countries=(await pairs('demographics_by_country.csv','country','reads'))||D.countries;
+  D.devices=(await pairs('demographics_by_device.csv','deviceType','reads'))||D.devices;
+  D.sources=(await pairs('demographics_by_source.csv','sourceType','reads'))||D.sources;
+  D.states=(await pairs('demographics_by_state.csv','state','reads'))||D.states;
+  trim();
+  return D;
+}
+
+/* ---------- Gráficas ---------- */
+function nice(max){const p=Math.pow(10,Math.floor(Math.log10(max)));const step=[1,2,5,10].map(m=>m*p).find(s=>max/s<=5);return [Math.ceil(max/step)*step,step];}
+function vbars(el,items,o={}){
+  const W=1000,H=o.h||330,L=70,R=10,T=26,B=56;
+  const max=Math.max(...items.map(i=>i.value),1);const [top,step]=nice(max);
+  const y=v=>T+(H-T-B)*(1-v/top);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(o.aria||'Gráfica')}">`;
+  for(let v=0;v<=top;v+=step){s+=`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#000" stroke-width="${v===0?2:0.7}" ${v===0?'':'stroke-dasharray="2 5"'}/><text x="${L-8}" y="${y(v)+5}" font-size="15" text-anchor="end">${fmt(v)}</text>`;}
+  const n=items.length,sw=(W-L-R)/n,bw=Math.max(1.5,sw*(o.bw||0.7));
+  items.forEach((it,i)=>{
+    const cx=L+(i+.5)*sw,h=H-B-y(it.value);
+    s+=`<rect x="${(cx-bw/2).toFixed(1)}" y="${y(it.value).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h,0).toFixed(1)}" fill="#fff" stroke="#000" stroke-width="${bw<4?1:2}"><title>${esc(it.tip||'')}</title></rect>`;
+    if(o.values) s+=`<text x="${cx.toFixed(1)}" y="${(y(it.value)-6).toFixed(1)}" font-size="${o.vfs||15}" text-anchor="middle">${fmt(it.value)}</text>`;
+    if(it.label) s+=`<text x="${cx.toFixed(1)}" y="${H-B+22}" font-size="15" text-anchor="middle">${esc(it.label)}</text>`;
+    if(it.label2) s+=`<text x="${cx.toFixed(1)}" y="${H-B+42}" font-size="15" text-anchor="middle">${esc(it.label2)}</text>`;
+  });
+  el.innerHTML=s+'</svg>';
+}
+function hbars(el,rows,o={}){
+  const W=1000,LBL=o.lbl||240,RT=o.rt||190,rh=o.rh||34,H=rows.length*rh+10;
+  const max=Math.max(...rows.map(r=>r.value),1),bwMax=W-LBL-RT;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(o.aria||'Gráfica')}">`;
+  rows.forEach((r,i)=>{
+    const y=i*rh+5,w=Math.max(r.value/max*bwMax,1.5);
+    const lab=r.label.length>34?r.label.slice(0,33)+'…':r.label;
+    s+=`<text x="${LBL-10}" y="${y+rh*0.62}" font-size="17" text-anchor="end">${esc(lab)}</text>`;
+    s+=`<rect x="${LBL}" y="${y+4}" width="${w.toFixed(1)}" height="${rh-12}" fill="#fff" stroke="#000" stroke-width="2"><title>${esc(r.label)}</title></rect>`;
+    s+=`<text x="${(LBL+w+8).toFixed(1)}" y="${y+rh*0.62}" font-size="17">${fmt(r.value)}${r.extra?' ('+esc(r.extra)+')':''}</text>`;
+  });
+  el.innerHTML=s+'</svg>';
+}
+
+/* ---------- Tablas ordenables ---------- */
+function sortable(el,cols,rows,o={}){
+  let k=o.sortK||cols[0].k,asc=o.asc!==false;
+  const val=(r,c)=>{const v=r[c.k];return v===null||v===undefined?(asc?Infinity:-Infinity):v;};
+  function draw(){
+    const col=cols.find(c=>c.k===k);
+    const sorted=rows.slice().sort((a,b)=>{const x=val(a,col),y=val(b,col);const r=(col.type==='text')?String(x).localeCompare(String(y),'es'):(x-y);return asc?r:-r;});
+    let h='<table><tr>'+cols.map(c=>`<th class="${c.type==='text'?'':'n'}" data-k="${c.k}" title="Clic para ordenar">${esc(c.label)}${c.k===k?(asc?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+    h+=sorted.map(r=>'<tr>'+cols.map(c=>`<td class="${c.type==='text'?'':'n'}">${c.show?c.show(r):esc(r[c.k]??'—')}</td>`).join('')+'</tr>').join('');
+    el.innerHTML=h+'</table>';
+    el.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const nk=th.dataset.k;if(nk===k)asc=!asc;else{k=nk;asc=(cols.find(c=>c.k===nk).type==='text');}draw();});
+  }
+  draw();
+}
+
+/* ---------- Render ---------- */
+function render(D){
+  const M=D.months,last=M[M.length-1],first=M[0];
+  const ym=s=>{const [y,m]=s.split('-');return {y:+y,m:+m-1};};
+  const L=ym(last.d),F=ym(first.d);
+  $('rango').textContent=`Datos de ${MESL[F.m]} de ${F.y} a ${MESL[L.m]} de ${L.y} (último mes parcial)`;
+  const partialYear=L.m<11;
+
+  const totR=M.reduce((a,m)=>a+m.r,0),totI=M.reduce((a,m)=>a+m.i,0),totC=M.reduce((a,m)=>a+m.c,0);
+  const tmin=M.reduce((a,m)=>a+m.t*m.r,0)/Math.max(totR,1)/60000;
+  const best=M.reduce((a,m)=>m.r>a.r?m:a,M[0]),bm=ym(best.d);
+  const firstClick=M.find(m=>m.c>0);
+  const cards=[
+    [fmt(totR),'lecturas en total'],[fmt(totI),'impresiones en total'],[(100*totR/totI).toFixed(1)+'%','tasa de lectura (lecturas ÷ impresiones)'],
+    [tmin.toFixed(1)+' min','tiempo de lectura promedio'],[fmt(totC),'clics a enlaces'+(firstClick?` (desde ${ym(firstClick.d).y})`:'')],
+    [MES[bm.m]+' '+bm.y,`mes con más lecturas (${fmt(best.r)})`]
+  ];
+  $('cards').innerHTML=cards.map(c=>`<div class="card"><div class="n">${c[0]}</div><div class="l">${c[1]}</div></div>`).join('');
+
+  // por año
+  const Y={};M.forEach(m=>{const y=ym(m.d).y;(Y[y]=Y[y]||{y,r:0,i:0,c:0,tw:0});Y[y].r+=m.r;Y[y].i+=m.i;Y[y].c+=m.c;Y[y].tw+=m.t*m.r;});
+  const years=Object.values(Y).sort((a,b)=>a.y-b.y);
+  years.forEach((a,i)=>{a.tasa=a.i?100*a.r/a.i:null;a.min=a.r?a.tw/a.r/60000:null;a.parcial=(a.y===L.y&&partialYear);a.cambio=(i>0&&!a.parcial&&years[i-1].r)?100*(a.r/years[i-1].r-1):null;a.name=a.y+(a.parcial?'*':'');});
+  vbars($('g-anual'),years.map(a=>({label:a.name,value:a.r,tip:`${a.name}: ${fmt(a.r)} lecturas`})),{values:true,vfs:16,bw:0.6,aria:'Lecturas por año'});
+  sortable($('t-anual'),[
+    {k:'y',label:'Año',type:'num',show:r=>esc(r.name)},{k:'r',label:'Lecturas',type:'num',show:r=>fmt(r.r)},{k:'i',label:'Impresiones',type:'num',show:r=>fmt(r.i)},
+    {k:'tasa',label:'Tasa de lectura',type:'num',show:r=>r.tasa==null?'—':r.tasa.toFixed(1)+'%'},{k:'min',label:'Min. de lectura',type:'num',show:r=>r.min==null?'—':r.min.toFixed(1)},
+    {k:'c',label:'Clics',type:'num',show:r=>r.c?fmt(r.c):'—'},{k:'cambio',label:'Cambio vs año anterior',type:'num',show:r=>r.cambio==null?'—':(r.cambio>0?'+':'')+r.cambio.toFixed(0)+'%'}
+  ],years,{sortK:'y',asc:true});
+  $('n-parcial').textContent=partialYear?`* ${L.y} es el año en curso, con datos hasta ${MESL[L.m]}; por eso no se calcula su cambio contra el año anterior. El último mes también está incompleto.`:'El último mes del archivo puede estar incompleto.';
+  $('n-clics').textContent=firstClick?`El archivo no trae clics antes de ${ym(firstClick.d).y}.`:'';
+
+  // por mes
+  let range='all';
+  function drawM(){
+    const sub=range==='all'?M:M.slice(-+range);
+    const items=sub.map((m,i)=>{const p=ym(m.d);let label='',label2='';
+      if(range==='all'){label=(p.m===0)?String(p.y):'';}
+      else if(range==='36'){if(p.m%3===0){label=MES[p.m];label2=(p.m===0)?String(p.y):'';}}
+      else{label=MES[p.m];label2=(p.m===0||i===0)?String(p.y):'';}
+      return {label,label2,value:m.r,tip:`${MESL[p.m]} ${p.y}: ${fmt(m.r)} lecturas`+(m===last?' (parcial)':'')};});
+    vbars($('g-mensual'),items,{values:range==='12',bw:range==='all'?0.7:0.65,aria:'Lecturas por mes'});
+  }
+  $('rangos').querySelectorAll('button').forEach(b=>b.onclick=()=>{range=b.dataset.r;$('rangos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawM();});
+  drawM();
+  const top=M.slice().sort((a,b)=>b.r-a.r).slice(0,10).map((m,i)=>{const p=ym(m.d);return {n:i+1,mes:MESL[p.m]+' '+p.y,r:m.r,i:m.i,tasa:m.i?100*m.r/m.i:null};});
+  sortable($('t-top'),[{k:'n',label:'#',type:'num'},{k:'mes',label:'Mes',type:'text'},{k:'r',label:'Lecturas',type:'num',show:r=>fmt(r.r)},{k:'i',label:'Impresiones',type:'num',show:r=>fmt(r.i)},{k:'tasa',label:'Tasa de lectura',type:'num',show:r=>r.tasa==null?'—':r.tasa.toFixed(1)+'%'}],top,{sortK:'n',asc:true});
+
+  // audiencia
+  const sum=a=>a.reduce((x,y)=>x+y[1],0),totD=sum(D.countries);
+  $('aud-intro').textContent=`El archivo de Issuu solo trae el desglose de audiencia desde enero de 2024: ${fmt(totD)} lecturas de las ${fmt(totR)} del histórico.`;
+  const pc=D.countries.slice().sort((a,b)=>b[1]-a[1]);
+  hbars($('g-paises'),pc.slice(0,15).map(c=>({label:PAIS[c[0]]||c[0],value:c[1],extra:(100*c[1]/totD).toFixed(1)+'%'})),{aria:'Países con más lecturas'});
+  const DEV={desktop:'Computadora',mobile:'Celular',tablet:'Tableta',unknown:'Desconocido'};
+  const totDev=sum(D.devices);
+  hbars($('g-disp'),D.devices.filter(d=>d[1]>0).sort((a,b)=>b[1]-a[1]).map(d=>({label:DEV[d[0]]||d[0],value:d[1],extra:(100*d[1]/totDev).toFixed(1)+'%'})),{lbl:200,aria:'Dispositivos'});
+  const SRC={'Issuu.com':'Issuu.com','Embeds':'Incrustada en otras páginas'};
+  const totS=sum(D.sources);
+  hbars($('g-origen'),D.sources.filter(d=>d[1]>0).sort((a,b)=>b[1]-a[1]).map(d=>({label:SRC[d[0]]||d[0],value:d[1],extra:(100*d[1]/totS).toFixed(1)+'%'})),{lbl:290,aria:'Origen de las lecturas'});
+  const emb=D.sources.find(s=>s[0]==='Embeds');
+  $('aud-origen').textContent=emb?`${(100*emb[1]/totS).toFixed(0)}% de las lecturas desde 2024 vienen de la revista incrustada en otras páginas.`:'';
+  const ps=D.states.slice().sort((a,b)=>b[1]-a[1]).slice(0,10);
+  hbars($('g-estados'),ps.map(s=>({label:ESTADO[s[0]]||s[0],value:s[1]})),{lbl:200,aria:'Estados de EE. UU.'});
+}
+
+/* ---------- Ediciones ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+function pick(row,test){for(const k of Object.keys(row)){if(test(norm(k)))return row[k];}return '';}
+function parseDate(s){s=(s||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1]);}return null;}
+const showDate=d=>d?`${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`:'—';
+async function renderEd(){
+  const raw=await tryCSV('ediciones.csv');
+  if(raw===null){$('ed-msg').innerHTML='<p>No se pudo cargar la lista de ediciones. Si abriste el archivo desde tu computadora, esta sección solo funciona cuando la página está publicada.</p>';return;}
+  const E=raw.map((r,i)=>{
+    const lanz=parseDate(pick(r,n=>n.includes('lanzamiento')||n==='fecha'||n.includes('publicado')));
+    return {i,ed:pick(r,n=>n.includes('edicion')||n.includes('nombre')||n.includes('publicacion')||n.includes('revista')),
+      lanz,lanzT:lanz?lanz.getTime():null,
+      tot:num(pick(r,n=>n.includes('total'))||pick(r,n=>n==='lecturas')),
+      corte:parseDate(pick(r,n=>n.includes('corte'))),
+      d30:num(pick(r,n=>n.includes('30')))};
+  }).filter(e=>e.ed&&(e.tot!==null||e.d30!==null));
+  if(!E.length){$('ed-msg').innerHTML='<p>Aún no hay ediciones cargadas. Pronto se agregará la comparación entre ediciones.</p>';return;}
+  $('ed-body').style.display='block';
+  const n30=E.filter(e=>e.d30!==null).length,nT=E.filter(e=>e.tot!==null).length;
+  const opts=[];if(n30)opts.push(['d30','Lecturas en los primeros 30 días']);if(nT)opts.push(['tot','Lecturas totales (a su fecha de corte)']);
+  $('ed-metrica').innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+  function sumLine(m){
+    const xs=E.filter(e=>e[m]!==null);const avg=xs.reduce((a,e)=>a+e[m],0)/xs.length;
+    const b=xs.reduce((a,e)=>e[m]>a[m]?e:a,xs[0]);
+    $('ed-resumen').textContent=`${E.length} ediciones cargadas (${xs.length} con este dato). Promedio: ${fmt(Math.round(avg))} lecturas. Mayor: ${b.ed} (${fmt(b[m])}).`;
+  }
+  function drawG(){
+    const m=$('ed-metrica').value;
+    const xs=E.filter(e=>e[m]!==null).sort((a,b)=>(a.lanzT??a.i)-(b.lanzT??b.i));
+    hbars($('g-ed'),xs.map(e=>({label:e.ed,value:e[m],extra:m==='tot'&&e.corte?'al '+showDate(e.corte):''})),{lbl:300,rt:260,aria:'Lecturas por edición'});
+    sumLine(m);
+  }
+  $('ed-metrica').onchange=drawG;drawG();
+  sortable($('t-ed'),[
+    {k:'ed',label:'Edición',type:'text'},
+    {k:'lanzT',label:'Lanzamiento',type:'num',show:r=>showDate(r.lanz)},
+    {k:'tot',label:'Lecturas totales',type:'num',show:r=>r.tot===null?'—':fmt(r.tot)},
+    {k:'corte',label:'Fecha de corte',type:'num',show:r=>showDate(r.corte)},
+    {k:'d30',label:'Primeros 30 días',type:'num',show:r=>r.d30===null?'—':fmt(r.d30)}
+  ].map(c=>c.k==='corte'?Object.assign(c,{k:'corteT'}):c),
+  E.map(e=>Object.assign(e,{corteT:e.corte?e.corte.getTime():null})).map(e=>e),{sortK:'lanzT',asc:false});
+}
+
+loadData().then(D=>{render(D);renderEd();});
+</script>
+</body>
+</html>
